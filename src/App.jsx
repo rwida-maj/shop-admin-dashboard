@@ -1,11 +1,20 @@
 
 import { useState } from "react";
+import { Sun, Moon, ShoppingBag } from "lucide-react";
+
 import Sidebar from "./components/Sidebar";
 import Loading from "./components/Loading";
 import useShopData from "./hooks/useShopData";
 
+import Dashboard from "./pages/Dashboard";
+import Products from "./pages/Products";
+import Orders from "./pages/Orders";
+
+
+
 export default function App() {
   const [page, setPage] = useState("dashboard");
+  const [dark, setDark] = useState(false);
 
   const {
     products,
@@ -16,37 +25,52 @@ export default function App() {
   } = useShopData();
 
   return (
-    <div className="app">
+    <div className={`app ${dark ? "dark" : ""}`}>
       <Sidebar page={page} setPage={setPage} />
 
       <main className="main">
+        <header className="topbar">
+          <div className="breadcrumb">
+            <ShoppingBag size={17} />
+            <span>Workspace</span>
+            <span>/</span>
+            <strong>{page}</strong>
+          </div>
+
+          <button
+            className="theme-btn"
+            onClick={() => setDark(!dark)}
+            aria-label="Toggle color theme"
+            title="Toggle color theme"
+          >
+            {dark ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+        </header>
+
         {loading || error ? (
           <Loading error={error} />
         ) : (
-          <div className="page">
+          <>
             {page === "dashboard" && (
-              <>
-                <h1>Dashboard</h1>
-                <p>Total Products: {products.length}</p>
-                <p>Total Orders: {orders.length}</p>
-              </>
+              <Dashboard products={products} orders={orders} />
             )}
 
             {page === "products" && (
-              <>
-                <h1>Products</h1>
-                <p>{products.length} products loaded successfully.</p>
-              </>
+              <Products products={products} />
             )}
 
             {page === "orders" && (
-              <>
-                <h1>Orders</h1>
-                <p>{orders.length} orders loaded successfully.</p>
-              </>
+              <Orders
+                orders={orders}
+                updateOrderStatus={updateOrderStatus}
+              />
             )}
-          </div>
+          </>
         )}
+
+        <footer className="main-footer">
+          Shop Admin · Commerce Management
+        </footer>
       </main>
     </div>
   );
